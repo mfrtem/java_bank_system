@@ -45,13 +45,18 @@ public class TransferService {
         String message = null;
         synchronized (first) {
             synchronized (second) {
-                try {
-                    from.withdraw(amount);
-                    to.deposit(amount);
-                    success = true;
-                } catch (InsufficientFundsException e) {
+                if (amount > Long.MAX_VALUE - to.getBalance()) {
                     success = false;
-                    message = e.getMessage();
+                    message = "Баланс счёта " + toId + " превысит максимальное значение";
+                } else {
+                    try {
+                        from.withdraw(amount);
+                        to.deposit(amount);
+                        success = true;
+                    } catch (InsufficientFundsException e) {
+                        success = false;
+                        message = e.getMessage();
+                    }
                 }
             }
         }
@@ -60,6 +65,16 @@ public class TransferService {
 
     public long runRandomTransfers(int threads, int transfersPerThread, long maxAmount)
             throws InterruptedException {
+        if (threads <= 0) {
+            throw new IllegalArgumentException("Количество потоков должно быть больше нуля");
+        }
+        if (transfersPerThread <= 0) {
+            throw new IllegalArgumentException("Количество переводов в потоке должно быть больше нуля");
+        }
+        if (maxAmount <= 0) {
+            throw new IllegalArgumentException("Максимальная сумма перевода должна быть больше нуля");
+        }
+
         List<Integer> ids = new ArrayList<>();
         for (Account account : bank.getAccounts()) {
             ids.add(account.getId());
@@ -74,7 +89,15 @@ public class TransferService {
             pool.execute(new TransactionTask(this, ids, transfersPerThread, maxAmount));
         }
         pool.shutdown();
-        pool.awaitTermination(1, TimeUnit.HOURS);
+        try {
+            if (!pool.awaitTermination(1, TimeUnit.HOURS)) {
+                pool.shutdownNow();
+                throw new IllegalStateException("Истекло время ожидания завершения переводов");
+            }
+        } catch (InterruptedException e) {
+            pool.shutdownNow();
+            throw e;
+        }
         return System.currentTimeMillis() - start;
     }
 }
