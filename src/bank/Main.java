@@ -1,6 +1,7 @@
 package bank;
 
 import java.io.IOException;
+import java.math.BigInteger;
 import java.util.Scanner;
 
 public class Main {
@@ -99,7 +100,7 @@ public class Main {
         int perThread = readInt("Переводов в каждом потоке (1-20000): ", 1, 20000);
         long maxAmount = readLong("Максимальная сумма перевода: ", 1);
 
-        long totalBefore = bank.getTotalBalance();
+        BigInteger totalBefore = bank.getTotalBalance();
         int logSizeBefore = log.size();
         long millis;
         try {
@@ -108,7 +109,7 @@ public class Main {
             System.out.println("Переводы прерваны");
             return;
         }
-        long totalAfter = bank.getTotalBalance();
+        BigInteger totalAfter = bank.getTotalBalance();
 
         boolean negative = false;
         for (Account account : bank.getAccounts()) {
@@ -120,7 +121,7 @@ public class Main {
         System.out.println(new Statistics(log.getAfter(logSizeBefore)).report());
         System.out.println("Время выполнения: " + millis + " мс");
         System.out.println("Сумма в банке до: " + totalBefore + ", после: " + totalAfter);
-        System.out.println("Общая сумма сохранилась: " + (totalBefore == totalAfter ? "да" : "НЕТ"));
+        System.out.println("Общая сумма сохранилась: " + (totalBefore.equals(totalAfter) ? "да" : "НЕТ"));
         System.out.println("Отрицательные балансы: " + (negative ? "ЕСТЬ" : "нет"));
     }
 
