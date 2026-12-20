@@ -1,5 +1,6 @@
 package bank;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -46,9 +47,9 @@ public class Bank {
         return accounts.size();
     }
 
-    public long getTotalBalance() {
+    public BigInteger getTotalBalance() {
         return accounts.values().stream()
-                .mapToLong(Account::getBalance)
-                .sum();
+                .map(account -> BigInteger.valueOf(account.getBalance()))
+                .reduce(BigInteger.ZERO, BigInteger::add);
     }
 }
