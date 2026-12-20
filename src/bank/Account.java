@@ -24,6 +24,9 @@ public class Account {
         if (amount <= 0) {
             throw new IllegalArgumentException("Сумма пополнения должна быть больше нуля");
         }
+        if (amount > Long.MAX_VALUE - balance) {
+            throw new IllegalArgumentException("Пополнение превысит максимальный баланс счёта");
+        }
         balance += amount;
     }
 
