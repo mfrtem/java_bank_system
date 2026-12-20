@@ -1,5 +1,6 @@
 package bank;
 
+import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -28,11 +29,11 @@ public class Statistics {
         return count(type) - countSuccessful(type);
     }
 
-    public long totalAmount(TransactionType type) {
+    public BigInteger totalAmount(TransactionType type) {
         return transactions.stream()
                 .filter(t -> t.getType() == type && t.isSuccess())
-                .mapToLong(Transaction::getAmount)
-                .sum();
+                .map(t -> BigInteger.valueOf(t.getAmount()))
+                .reduce(BigInteger.ZERO, BigInteger::add);
     }
 
     public long maxAmount(TransactionType type) {
